@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Responsive check</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #e2e8f0; font-family: system-ui, sans-serif; }
+      #host { display: block; overflow: auto; }
+      iframe { display: block; border: 1px solid #94a3b8; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="host"></div>
+    <script>
+      let counter = 0;
+      window.__check = async (path, width) => {
+        const frame = document.createElement('iframe');
+        frame.width = String(width);
+        frame.height = '900';
+        frame.style.width = width + 'px';
+        frame.style.height = '900px';
+        frame.src = path + (path.includes('?') ? '&' : '?') + '__responsive=' + (++counter);
+        document.getElementById('host').appendChild(frame);
+
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error('Load timeout for ' + path)), 20000);
+          frame.onload = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        const started = Date.now();
+        while (Date.now() - started < 10000) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          const main = doc.querySelector('main') || doc.querySelector('#root');
+          const text = main ? main.innerText : '';
+          if (doc.readyState === 'complete' && text.length > 20 && !/Loading/.test(text)) break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        const root = doc.documentElement;
+        const body = doc.body;
+        const heading = doc.querySelector('h1') ? doc.querySelector('h1').innerText : '';
+        const result = {
+          path,
+          width,
+          innerWidth: win.innerWidth,
+          clientWidth: root.clientWidth,
+          docScrollWidth: root.scrollWidth,
+          bodyScrollWidth: body.scrollWidth,
+          overflow: Math.max(root.scrollWidth, body.scrollWidth) - root.clientWidth,
+          heading,
+          text: (doc.querySelector('main') ? doc.querySelector('main').innerText : '').slice(0, 90)
+        };
+        frame.remove();
+        return result;
+      };
+
+      window.__inspect = async (path, width) => {
+        const frame = document.createElement('iframe');
+        frame.width = String(width);
+        frame.height = '900';
+        frame.style.width = width + 'px';
+        frame.style.height = '900px';
+        frame.src = path + '?__inspect=' + (++counter);
+        document.getElementById('host').appendChild(frame);
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error('Load timeout for ' + path)), 20000);
+          frame.onload = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+        const doc = frame.contentDocument;
+        const started = Date.now();
+        while (Date.now() - started < 10000) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          const main = doc.querySelector('main') || doc.querySelector('#root');
+          if (doc.readyState === 'complete' && main && main.innerText.length > 20) break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const root = doc.documentElement;
+        const limit = root.clientWidth;
+        const offenders = [];
+        for (const el of doc.body.querySelectorAll('*')) {
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.right > limit + 1) {
+            offenders.push({
+              tag: el.tagName,
+              cls: el.className && typeof el.className === 'string' ? el.className : '',
+              id: el.id,
+              text: (el.innerText || '').replace(/\s+/g, ' ').slice(0, 80),
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              overflowX: getComputedStyle(el).overflowX
+            });
+          }
+        }
+        return { limit, scrollWidth: root.scrollWidth, offenders: offenders.slice(0, 40) };
+      };
+    </script>
+  </body>
+</html>

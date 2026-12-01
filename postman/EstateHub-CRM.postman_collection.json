@@ -1,0 +1,1736 @@
+{
+  "info": {
+    "_postman_id": "6d1a5e7c-9f2b-4c30-8a61-estatehubcrm001",
+    "name": "EstateHub CRM API",
+    "description": "Complete REST collection for EstateHub CRM. Run Login first; the JWT is stored in the `token` collection variable. Base URL defaults to http://localhost:8080/api.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Public sign-in/recovery plus authenticated profile operations.",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Sets the collection token automatically when successful.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@estatehub.com\",\n  \"password\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('token', body.data.token);",
+                  "  console.log('Signed in as ' + body.data.user.role);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register agent",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Meera Iyer\",\n  \"email\": \"meera@estatehub.com\",\n  \"password\": \"Agent@123\",\n  \"phone\": \"+91 98400 11009\",\n  \"designation\": \"Sales Agent\",\n  \"department\": \"Sales\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Ananya Menon\",\n  \"phone\": \"+91 98400 11002\",\n  \"avatar\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/change-password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Admin@123\",\n  \"newPassword\": \"NewPassword@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@estatehub.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/reset-password",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"newPassword\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Meta & Dashboard",
+      "description": "Form metadata, service health and role-scoped dashboard KPIs.",
+      "item": [
+        {
+          "name": "Options",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/meta/options",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/meta/health",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Dashboard summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "description": "Admin create/edit; super admin delete. Image field is `files` (multiple).",
+      "item": [
+        {
+          "name": "List properties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/properties?q=&status=AVAILABLE&page=0&size=12&sortBy=createdAt&direction=desc",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Cities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/properties/cities",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get property",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/properties/{{propertyId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Create property",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/properties",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lakeview Premium Villa\",\n  \"propertyType\": \"VILLA\",\n  \"listingType\": \"SALE\",\n  \"description\": \"Corner plot with lake view\",\n  \"price\": 18500000,\n  \"negotiablePrice\": 18000000,\n  \"bedrooms\": 4,\n  \"bathrooms\": 3,\n  \"builtUpArea\": 3200,\n  \"landArea\": 4800,\n  \"facingDirection\": \"SOUTH\",\n  \"propertyAge\": 2,\n  \"furnishingStatus\": \"SEMI_FURNISHED\",\n  \"address\": \"12 Lake Road, Neelangarai\",\n  \"city\": \"Chennai\",\n  \"state\": \"Tamil Nadu\",\n  \"pincode\": \"600041\",\n  \"googleMapsLocation\": \"\",\n  \"status\": \"AVAILABLE\",\n  \"imageUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update property",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/properties/{{propertyId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lakeview Premium Villa — Updated\",\n  \"propertyType\": \"VILLA\",\n  \"listingType\": \"SALE\",\n  \"description\": \"Corner plot with lake view\",\n  \"price\": 18900000,\n  \"bedrooms\": 4,\n  \"bathrooms\": 3,\n  \"builtUpArea\": 3200,\n  \"address\": \"12 Lake Road, Neelangarai\",\n  \"city\": \"Chennai\",\n  \"state\": \"Tamil Nadu\",\n  \"pincode\": \"600041\",\n  \"status\": \"AVAILABLE\",\n  \"imageUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change property status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/properties/{{propertyId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESERVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload property images",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/properties/{{propertyId}}/images",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "D:/Real Estate CRM/backend/uploads/properties/property-1.jpg"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "D:/Real Estate CRM/backend/uploads/properties/property-2.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Set primary image",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/properties/{{propertyId}}/images/{{imageId}}/primary",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Delete image",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/properties/{{propertyId}}/images/{{imageId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Delete property",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/properties/{{propertyId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leads",
+      "description": "Assignment and delete are admin-only; conversion creates a customer record.",
+      "item": [
+        {
+          "name": "List leads",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/leads?status=NEW&page=0&size=10&sortBy=createdAt&direction=desc",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get lead (history + follow-ups)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/leads/{{leadId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Create lead",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/leads",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Shruthi Rao\",\n  \"email\": \"shruthi@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"alternativePhone\": \"\",\n  \"interestedPropertyId\": 1,\n  \"propertyType\": \"APARTMENT\",\n  \"budget\": 9500000,\n  \"preferredLocation\": \"Anna Nagar\",\n  \"leadSource\": \"REFERRAL\",\n  \"assignedAgentId\": 4,\n  \"status\": \"NEW\",\n  \"priority\": \"HIGH\",\n  \"followUpDate\": \"2026-12-02\",\n  \"notes\": \"Looking for a 3BHK before March.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update lead",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/leads/{{leadId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Shruthi Rao\",\n  \"email\": \"shruthi@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"leadSource\": \"REFERRAL\",\n  \"budget\": 9800000,\n  \"status\": \"INTERESTED\",\n  \"priority\": \"HIGH\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change lead status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/leads/{{leadId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONTACTED\",\n  \"remarks\": \"Initial call completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Assign lead",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/leads/{{leadId}}/assign",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": 4,\n  \"remarks\": \"Assign for follow-up\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add note",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/leads/{{leadId}}/notes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Interested in the second floor unit.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Convert lead to customer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/leads/{{leadId}}/convert",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"42 Flower Street\",\n  \"city\": \"Chennai\",\n  \"customerType\": \"BUYER\",\n  \"notes\": \"Converted from lead\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete lead",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/leads/{{leadId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "description": "",
+      "item": [
+        {
+          "name": "List customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers?status=ACTIVE&page=0&size=10",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get customer (related records)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Create customer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Shruthi Rao\",\n  \"email\": \"shruthi@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"address\": \"42 Flower Street\",\n  \"city\": \"Chennai\",\n  \"customerType\": \"BUYER\",\n  \"interestedPropertyId\": 1,\n  \"budget\": 9500000,\n  \"assignedAgentId\": 4,\n  \"status\": \"ACTIVE\",\n  \"notes\": \"Preferred move-in: March.\",\n  \"leadId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update customer",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Shruthi Rao\",\n  \"email\": \"shruthi@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"city\": \"Chennai\",\n  \"customerType\": \"BUYER\",\n  \"budget\": 9800000,\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change customer status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/customers/{{customerId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONVERTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete customer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/customers/{{customerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "description": "",
+      "item": [
+        {
+          "name": "List employees",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees?status=ACTIVE&page=0&size=10",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Agents for selectors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/agents",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Agent performance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/performance",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get employee",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Create employee",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/employees",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Meera Iyer\",\n  \"email\": \"meera@estatehub.com\",\n  \"phone\": \"+91 98400 11009\",\n  \"designation\": \"Sales Agent\",\n  \"department\": \"Sales\",\n  \"dateOfBirth\": \"1995-04-12\",\n  \"dateOfJoining\": \"2026-01-10\",\n  \"address\": \"Chennai\",\n  \"salary\": 450000,\n  \"status\": \"ACTIVE\",\n  \"role\": \"SALES_AGENT\",\n  \"password\": \"Agent@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update employee",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Meera Iyer\",\n  \"email\": \"meera@estatehub.com\",\n  \"phone\": \"+91 98400 11009\",\n  \"designation\": \"Senior Sales Agent\",\n  \"department\": \"Sales\",\n  \"salary\": 520000,\n  \"status\": \"ACTIVE\",\n  \"role\": \"SALES_AGENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change employee status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/employees/{{employeeId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete employee (super admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Follow-ups",
+      "description": "",
+      "item": [
+        {
+          "name": "List follow-ups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/follow-ups?status=PENDING&page=0&size=10",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Calendar / agenda",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/follow-ups/calendar?from=2026-12-01&to=2026-12-31",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get follow-up",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/follow-ups/{{followUpId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Create follow-up",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/follow-ups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Call Shruthi Rao\",\n  \"description\": \"Confirm budget and preferred floor\",\n  \"leadId\": 26,\n  \"customerId\": null,\n  \"propertyId\": 1,\n  \"assignedToId\": 4,\n  \"followUpDate\": \"2026-12-02T10:00:00\",\n  \"followUpType\": \"CALL\",\n  \"status\": \"PENDING\",\n  \"reminder\": true,\n  \"outcome\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update follow-up",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/follow-ups/{{followUpId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Call Shruthi Rao\",\n  \"leadId\": 26,\n  \"assignedToId\": 4,\n  \"followUpDate\": \"2026-12-03T10:00:00\",\n  \"followUpType\": \"CALL\",\n  \"status\": \"IN_PROGRESS\",\n  \"reminder\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Complete follow-up",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/follow-ups/{{followUpId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\",\n  \"outcome\": \"Budget confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete follow-up",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/follow-ups/{{followUpId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "description": "",
+      "item": [
+        {
+          "name": "List tasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks?status=PENDING&page=0&size=10",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get task",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Create task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Follow up on outstanding payment\",\n  \"description\": \"Call the client and confirm the installment date\",\n  \"assignedToId\": 4,\n  \"dueDate\": \"2026-12-07T17:00:00\",\n  \"priority\": \"HIGH\",\n  \"status\": \"PENDING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update task",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Follow up on outstanding payment\",\n  \"assignedToId\": 4,\n  \"dueDate\": \"2026-12-08T17:00:00\",\n  \"priority\": \"MEDIUM\",\n  \"status\": \"IN_PROGRESS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Complete task",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete task",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Site visits",
+      "description": "",
+      "item": [
+        {
+          "name": "List site visits",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/site-visits?status=SCHEDULED&page=0&size=10",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get site visit",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/site-visits/{{visitId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Schedule site visit",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/site-visits",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 3,\n  \"propertyId\": 5,\n  \"agentId\": 4,\n  \"visitDate\": \"2026-12-05T10:30:00\",\n  \"remarks\": \"Bring brochure and floor plan\",\n  \"status\": \"SCHEDULED\",\n  \"feedback\": null,\n  \"rating\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update site visit",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/site-visits/{{visitId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 3,\n  \"propertyId\": 5,\n  \"agentId\": 4,\n  \"visitDate\": \"2026-12-06T10:30:00\",\n  \"status\": \"RESCHEDULED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Complete site visit",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/site-visits/{{visitId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\",\n  \"feedback\": \"Client liked the layout\",\n  \"rating\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete site visit",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/site-visits/{{visitId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deals",
+      "description": "",
+      "item": [
+        {
+          "name": "List deals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/deals?status=AGREEMENT&page=0&size=10",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Get deal (with transactions)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/deals/{{dealId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Create deal",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deals",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lakeview Villa — Shruthi Rao\",\n  \"customerId\": 3,\n  \"propertyId\": 5,\n  \"agentId\": 4,\n  \"dealValue\": 18500000,\n  \"advancePayment\": 2000000,\n  \"status\": \"AGREEMENT\",\n  \"expectedCloseDate\": \"2026-12-20\",\n  \"notes\": \"Registration pending\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update deal",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/deals/{{dealId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lakeview Villa — Shruthi Rao\",\n  \"customerId\": 3,\n  \"propertyId\": 5,\n  \"agentId\": 4,\n  \"dealValue\": 18700000,\n  \"status\": \"AGREEMENT\",\n  \"expectedCloseDate\": \"2026-12-25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Close deal",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/deals/{{dealId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED_WON\",\n  \"remarks\": \"Registration completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record payment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/deals/{{dealId}}/transactions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000000,\n  \"transactionType\": \"INSTALLMENT\",\n  \"paymentMode\": \"BANK_TRANSFER\",\n  \"transactionDate\": \"2026-12-10\",\n  \"referenceNo\": \"UTR-12345678\",\n  \"notes\": \"Second installment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete deal",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/deals/{{dealId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports (admin only)",
+      "description": "All report endpoints accept optional from/to dates (YYYY-MM-DD).",
+      "item": [
+        {
+          "name": "Report catalogue",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Properties report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/properties?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Leads report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/leads?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Sales report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/sales?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Agents report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/agents?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Customers report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/customers?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Site Visits report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/site-visits?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Follow Ups report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/follow-ups?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Tasks report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/tasks?from=2026-11-02&to=2026-12-01",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "",
+      "item": [
+        {
+          "name": "List notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications?page=0&size=15",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Latest notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications/latest",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications/unread-count",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Mark one read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/read-all",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings & audit",
+      "description": "",
+      "item": [
+        {
+          "name": "Get settings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/settings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Update settings (super admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/settings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"settings\": {\n    \"company_name\": \"EstateHub Realty\",\n    \"company_email\": \"hello@estatehub.com\",\n    \"company_phone\": \"+91 44 4500 1100\",\n    \"company_address\": \"Chennai, Tamil Nadu\",\n    \"currency\": \"INR\",\n    \"date_format\": \"DD-MM-YYYY\",\n    \"lead_sla_hours\": \"24\",\n    \"maintenance_mode\": \"false\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Recent activity",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/activity-logs/recent",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        },
+        {
+          "name": "Activity log page",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/activity-logs?page=0&size=20",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    },
+    {
+      "key": "propertyId",
+      "value": "1"
+    },
+    {
+      "key": "imageId",
+      "value": "1"
+    },
+    {
+      "key": "leadId",
+      "value": "1"
+    },
+    {
+      "key": "customerId",
+      "value": "1"
+    },
+    {
+      "key": "employeeId",
+      "value": "4"
+    },
+    {
+      "key": "followUpId",
+      "value": "1"
+    },
+    {
+      "key": "taskId",
+      "value": "1"
+    },
+    {
+      "key": "visitId",
+      "value": "1"
+    },
+    {
+      "key": "dealId",
+      "value": "1"
+    },
+    {
+      "key": "notificationId",
+      "value": "1"
+    }
+  ]
+}
